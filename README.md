@@ -4,14 +4,20 @@ Documentation de mon projet homelab : héberger ma photothèque personnelle avec
 
 > **Avertissement** : ce dépôt documente une installation personnelle. Les adresses, clés et noms de domaine ont été remplacés ou masqués. Vérifie toujours la [documentation officielle d'Immich](https://docs.immich.app) avant d'installer, car les fichiers et les options évoluent d'une version à l'autre.
 
+## Comment utiliser ce dépôt
+
+1. Lis le guide ci-dessous, dans l'ordre (sections 1 à 15).
+2. Reprends les fichiers d'exemple de `config/` en remplaçant les valeurs fictives (adresses, clés, mots de passe) par les tiennes.
+3. Installe les scripts de `scripts/` sur la VM, comme indiqué en section 14.
+4. Ne publie jamais tes vraies clés, ton fichier `.env` ni ton adresse publique.
+
 ## Structure du dépôt
 
 ```
 immich-homelab/
 ├── README.md                          # cette documentation
+├── LICENSE                            # licence MIT
 ├── .gitignore                         # empêche de publier clés et secrets
-├── 08-immich-interface.png            # capture : interface d'Immich
-├── 14-box-redirection-udp.png         # capture : redirection de port de la box
 ├── config/
 │   ├── env.example                    # exemple de fichier .env d'Immich
 │   ├── docker-wireguard-override.conf # Docker démarre après WireGuard
@@ -20,9 +26,11 @@ immich-homelab/
 │   └── wireguard/
 │       ├── wg0.conf.example           # serveur WireGuard (exemple)
 │       └── phone.conf.example         # client téléphone (exemple)
-└── scripts/
-    ├── immich-backup.sh               # sauvegarde photos + base de données
-    └── immich-backup-manuel.sh        # monte le disque, sauvegarde, démonte
+├── scripts/
+│   ├── immich-backup.sh               # sauvegarde photos + base de données
+│   └── immich-backup-manuel.sh        # monte le disque, sauvegarde, démonte
+└── docs/
+    └── images/                        # captures d'écran du README
 ```
 
 > Dans cette documentation, la VM a l'adresse `192.168.52.122`, le réseau local est `192.168.52.0/24` et l'utilisateur est `tech22`. Les fichiers de `config/` sont des **exemples** : les clés WireGuard y sont des valeurs fictives. Adapte ces valeurs à ton propre réseau.
@@ -57,11 +65,6 @@ immich-homelab/
 - Accéder au serveur depuis l'extérieur **sans exposer Immich sur Internet** (VPN WireGuard).
 - Avoir une sauvegarde sur disque externe, lancée manuellement.
 - Volume visé : environ 50 Go de photos au départ.
-
-  Pourquoi ce projet?
-  - Je souhaitais sauvegarder automatiquement les photos de mon téléphone sans dépendre de Google Photos ou d'un autre service cloud public.
-  - Ce projet m'a également permis de pratiquer Debian, Docker, WireGuard et les sauvegardes dans le cadre de mon homelab personnel.
-  - J'ai rencontré des difficultés lors de la configuration du VPN et de l'accès à distance. Je les ai résolues et les documente dans ce dépôt afin de faciliter leur dépannage. 
 
 ## 2. Architecture
 
@@ -213,7 +216,7 @@ docker compose ps
 
 Accéder à `http://IP-DE-LA-VM:2283`, créer le compte administrateur, puis suivre l'assistant.
 
-![Interface web d'Immich](08-immich-interface.png)
+![Interface web d'Immich](docs/images/08-immich-interface.png)
 
 Dans l'administration, régler le quota de stockage de mon compte (50 Go).
 
@@ -336,11 +339,11 @@ Une seule règle sur la box :
 | Champ | Valeur |
 |---|---|
 | Protocole | UDP |
-| Port externe | 51820 |
+| Port externe | 51820 (port WireGuard par défaut, modifiable) |
 | Équipement | la VM (IP réservée, `192.168.52.122`) |
-| Port interne | **51820** |
+| Port interne | même valeur que le port externe |
 
-![Règle de redirection de la box](14-box-redirection-udp.png)
+![Règle de redirection de la box](docs/images/14-box-redirection-udp.png)
 
 Penser à :
 - réserver l'IP de la VM (DHCP statique) ;
@@ -435,14 +438,14 @@ Mises à jour du système, une fois par mois : `sudo apt update && sudo apt upgr
 | `wg-quick@wg0` échoue au démarrage | Chevrons `<` `>` laissés autour des clés dans `wg0.conf` | Retirer les chevrons, ou générer le fichier avec le bloc de commandes de la section 9 |
 | Lignes du fichier Compose collées dans le terminal : « commande introuvable » | Les lignes YAML doivent être écrites dans le fichier, pas exécutées | Modifier le fichier avec `sed` ou `nano` |
 | `fail2ban` ne démarre pas (« Have not found any log file ») | Pas de `/var/log/auth.log` sous Debian 12 | `backend = systemd` dans `jail.local` |
-| La redirection de la box ne fonctionne pas | Port interne laissé à 80 | Mettre le port interne à **51820** |
+| La redirection de la box ne fonctionne pas | Port interne différent du port WireGuard | Mettre le même port en interne et en externe |
 | Le disque de données était trop petit | Disque virtuel créé à 50 Go | Agrandir dans VMware (Expand) avant de le formater |
 | Clés privées visibles dans une capture d'écran | Clés affichées avec `cat` | Régénérer les clés, et masquer les clés dans les captures |
 
 ## 17. Bonnes pratiques de sécurité
 
 - **Ne jamais publier** de clés WireGuard (`*.key`), de fichiers `.env`, de mots de passe, ni de QR codes. Cette documentation utilise des valeurs d'exemple.
-- Un seul port **UDP 51820 par défaut** est ouvert. Ne pas ouvrir 2283 ni SSH.
+- Un seul port UDP (celui de WireGuard) est ouvert sur la box. Ne pas ouvrir 2283 ni SSH.
 - SSH n'est accessible que depuis le réseau local.
 - Immich n'écoute que sur l'IP locale et sur l'IP du tunnel.
 - Mot de passe fort sur le compte Immich, et sur la base de données.
@@ -452,11 +455,13 @@ Mises à jour du système, une fois par mois : `sudo apt update && sudo apt upgr
 
 ## 18. Captures d'écran
 
-Deux captures sont publiées à la racine du dépôt : l'interface d'Immich (section 8) et la règle de redirection de la box (section 12). 
+Les captures sont dans `docs/images/` : l'interface d'Immich (section 8) et la règle de redirection de la box (section 12). **Avant d'en ajouter d'autres, masquer** les clés, les adresses MAC, l'IP publique et le nom de domaine.
 
 ## Licence et crédits
+
+Ce dépôt est publié sous [licence MIT](LICENSE).
 
 - [Immich](https://immich.app) : projet open source sous licence AGPL-3.0.
 - [WireGuard](https://www.wireguard.com), [Docker](https://www.docker.com), [Debian](https://www.debian.org).
 
-Documentation rédigée pour mon usage personnel, sans garantie.
+Documentation rédigée pour mon usage personnel, sans garantie. À adapter à ton environnement.
