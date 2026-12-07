@@ -58,6 +58,11 @@ immich-homelab/
 - Avoir une sauvegarde sur disque externe, lancée manuellement.
 - Volume visé : environ 50 Go de photos au départ.
 
+  Pourquoi ce projet?
+  - Je souhaitais sauvegarder automatiquement les photos de mon téléphone sans dépendre de Google Photos ou d'un autre service cloud public.
+  - Ce projet m'a également permis de pratiquer Debian, Docker, WireGuard et les sauvegardes dans le cadre de mon homelab personnel.
+  - J'ai rencontré des difficultés lors de la configuration du VPN et de l'accès à distance. Je les ai résolues et les documente dans ce dépôt afin de faciliter leur dépannage. 
+
 ## 2. Architecture
 
 ```mermaid
