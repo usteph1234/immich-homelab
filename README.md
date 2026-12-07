@@ -447,11 +447,11 @@ Mises à jour du système, une fois par mois : `sudo apt update && sudo apt upgr
 
 ## 18. Captures d'écran
 
-Deux captures sont publiées à la racine du dépôt : l'interface d'Immich (section 8) et la règle de redirection de la box (section 12). **Avant d'en ajouter d'autres, masquer** les clés, les adresses MAC, l'IP publique et le nom de domaine.
+Deux captures sont publiées à la racine du dépôt : l'interface d'Immich (section 8) et la règle de redirection de la box (section 12). 
 
 ## Licence et crédits
 
 - [Immich](https://immich.app) : projet open source sous licence AGPL-3.0.
 - [WireGuard](https://www.wireguard.com), [Docker](https://www.docker.com), [Debian](https://www.debian.org).
 
-Documentation rédigée pour mon usage personnel, sans garantie. À adapter à ton environnement.
+Documentation rédigée pour mon usage personnel, sans garantie.
