@@ -1,0 +1,10 @@
+# Fichier client pour le téléphone (EXEMPLE : valeurs fictives)
+[Interface]
+PrivateKey = CLE_PRIVEE_DU_TELEPHONE
+Address = 10.8.0.2/32
+
+[Peer]
+PublicKey = CLE_PUBLIQUE_DU_SERVEUR
+Endpoint = votre-domaine.duckdns.org:51820
+AllowedIPs = 10.8.0.0/24
+PersistentKeepalive = 25

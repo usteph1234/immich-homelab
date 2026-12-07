@@ -1,0 +1,10 @@
+# /etc/wireguard/wg0.conf (EXEMPLE : clés fictives, ne pas copier tel quel)
+[Interface]
+Address = 10.8.0.1/24
+ListenPort = 51820
+PrivateKey = CLE_PRIVEE_DU_SERVEUR
+
+[Peer]
+# Téléphone
+PublicKey = CLE_PUBLIQUE_DU_TELEPHONE
+AllowedIPs = 10.8.0.2/32
