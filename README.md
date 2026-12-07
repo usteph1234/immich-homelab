@@ -25,7 +25,7 @@ immich-homelab/
     └── immich-backup-manuel.sh        # monte le disque, sauvegarde, démonte
 ```
 
-> Dans cette documentation, la VM a l'adresse `192.168.1.122` et l'utilisateur est `tech22`. Les fichiers de `config/` sont des **exemples** : les clés WireGuard y sont des valeurs fictives.
+> Dans cette documentation, la VM a l'adresse `192.168.52.122`, le réseau local est `192.168.52.0/24` et l'utilisateur est `tech22`. Les fichiers de `config/` sont des **exemples** : les clés WireGuard y sont des valeurs fictives. Adapte ces valeurs à ton propre réseau.
 
 ## Sommaire
 
@@ -46,7 +46,7 @@ immich-homelab/
 15. [Mises à jour](#15-mises-à-jour)
 16. [Problèmes rencontrés et solutions](#16-problèmes-rencontrés-et-solutions)
 17. [Bonnes pratiques de sécurité](#17-bonnes-pratiques-de-sécurité)
-18. [Liste des captures d'écran](#18-liste-des-captures-décran)
+18. [Captures d'écran](#18-captures-décran)
 
 ---
 
@@ -261,8 +261,8 @@ Docker publie ses ports en contournant UFW. Pour limiter l'accès, on modifie le
 
 ```yaml
     ports:
-      - '192.168.1.122:2283:2283'   # IP de la VM sur le réseau local
-      - '10.8.0.1:2283:2283'        # IP du tunnel WireGuard
+      - '192.168.52.122:2283:2283'   # IP de la VM sur le réseau local
+      - '10.8.0.1:2283:2283'         # IP du tunnel WireGuard
 ```
 
 Docker doit démarrer **après** WireGuard, pour trouver l'adresse `10.8.0.1` :
@@ -283,7 +283,7 @@ cd ~/immich-app && docker compose up -d
 sudo ss -tlnp | grep 2283
 ```
 
-On doit voir deux écoutes (`192.168.1.122:2283` et `10.8.0.1:2283`), et aucune sur `0.0.0.0`.
+On doit voir deux écoutes (`192.168.52.122:2283` et `10.8.0.1:2283`), et aucune sur `0.0.0.0`.
 
 ## 11. Pare-feu et fail2ban
 
@@ -293,8 +293,8 @@ On doit voir deux écoutes (`192.168.1.122:2283` et `10.8.0.1:2283`), et aucune 
 sudo apt install -y ufw fail2ban
 sudo ufw default deny incoming
 sudo ufw default allow outgoing
-sudo ufw allow from 192.168.1.0/24 to any port 22 proto tcp
-sudo ufw allow from 192.168.1.0/24 to any port 2283 proto tcp
+sudo ufw allow from 192.168.52.0/24 to any port 22 proto tcp
+sudo ufw allow from 192.168.52.0/24 to any port 2283 proto tcp
 sudo ufw allow from 10.8.0.0/24 to any port 2283 proto tcp
 sudo ufw allow 51820/udp
 sudo ufw enable
@@ -332,7 +332,7 @@ Une seule règle sur la box :
 |---|---|
 | Protocole | UDP |
 | Port externe | 51820 |
-| Équipement | la VM (IP réservée) |
+| Équipement | la VM (IP réservée, `192.168.52.122`) |
 | Port interne | **51820** |
 
 ![Règle de redirection de la box](14-box-redirection-udp.png)
