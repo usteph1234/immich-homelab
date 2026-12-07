@@ -10,6 +10,8 @@ Documentation de mon projet homelab : héberger ma photothèque personnelle avec
 immich-homelab/
 ├── README.md                          # cette documentation
 ├── .gitignore                         # empêche de publier clés et secrets
+├── 08-immich-interface.png            # capture : interface d'Immich
+├── 14-box-redirection-udp.png         # capture : redirection de port de la box
 ├── config/
 │   ├── env.example                    # exemple de fichier .env d'Immich
 │   ├── docker-wireguard-override.conf # Docker démarre après WireGuard
@@ -18,11 +20,9 @@ immich-homelab/
 │   └── wireguard/
 │       ├── wg0.conf.example           # serveur WireGuard (exemple)
 │       └── phone.conf.example         # client téléphone (exemple)
-├── scripts/
-│   ├── immich-backup.sh               # sauvegarde photos + base de données
-│   └── immich-backup-manuel.sh        # monte le disque, sauvegarde, démonte
-└── docs/
-    └── images/                        # captures d'écran du README
+└── scripts/
+    ├── immich-backup.sh               # sauvegarde photos + base de données
+    └── immich-backup-manuel.sh        # monte le disque, sauvegarde, démonte
 ```
 
 > Dans cette documentation, la VM a l'adresse `192.168.1.122` et l'utilisateur est `tech22`. Les fichiers de `config/` sont des **exemples** : les clés WireGuard y sont des valeurs fictives.
@@ -109,8 +109,6 @@ Il faut aussi :
 3. Configurer la carte réseau en mode **Bridged**.
 4. Réserver l'adresse IP de la VM dans la box (réservation DHCP par adresse MAC).
 
-![Paramètres matériels de la VM](docs/images/01-vmware-parametres-vm.png)
-
 > Si le disque de données doit être agrandi plus tard : éteindre la VM, supprimer les snapshots, puis **Settings > Hard Disk > Utilities > Expand**.
 
 ## 5. Installer Debian
@@ -120,10 +118,6 @@ Installer Debian avec l'ISO netinst. Choix importants :
 - **Partitionnement** : disque système en ext4, avec un swap. Le disque de données reste vide pour l'instant.
 - **Mot de passe root** : le laisser vide, afin que le premier utilisateur reçoive les droits `sudo`.
 - **Logiciels** : ne cocher aucun environnement de bureau. Cocher uniquement **serveur SSH** et **utilitaires usuels du système**.
-
-![Partitionnement Debian](docs/images/02-debian-partitionnement.png)
-
-![Sélection des logiciels](docs/images/03-debian-selection-logiciels.png)
 
 Après l'installation, mettre à jour le système et régler le fuseau horaire :
 
@@ -142,8 +136,6 @@ Identifier le disque vide :
 lsblk
 ```
 
-![lsblk avec les deux disques](docs/images/04-lsblk-deux-disques.png)
-
 Formater (**attention : efface le disque**) et monter au démarrage :
 
 ```bash
@@ -157,8 +149,6 @@ df -h /srv/immich
 sudo mkdir -p /srv/immich/library
 sudo chown -R $USER:$USER /srv/immich
 ```
-
-![Disque monté sur /srv/immich](docs/images/05-df-srv-immich.png)
 
 Redémarrer la VM et vérifier que le disque se remonte tout seul.
 
@@ -186,8 +176,6 @@ Se reconnecter, puis tester :
 docker run --rm hello-world
 docker compose version
 ```
-
-![Docker et Compose fonctionnent](docs/images/06-docker-hello-world.png)
 
 ## 8. Installer Immich
 
@@ -218,11 +206,9 @@ docker compose up -d
 docker compose ps
 ```
 
-![Conteneurs Immich en fonctionnement](docs/images/07-docker-compose-ps.png)
-
 Accéder à `http://IP-DE-LA-VM:2283`, créer le compte administrateur, puis suivre l'assistant.
 
-![Interface web d'Immich](docs/images/08-immich-interface.png)
+![Interface web d'Immich](08-immich-interface.png)
 
 Dans l'administration, régler le quota de stockage de mon compte (50 Go).
 
@@ -267,8 +253,6 @@ sudo systemctl enable --now wg-quick@wg0
 sudo wg show
 ```
 
-![Interface WireGuard active](docs/images/09-wg-show.png)
-
 > `AllowedIPs = 10.8.0.0/24` côté téléphone : seul le trafic vers le serveur passe par le tunnel, le reste de la navigation n'est pas touché.
 
 ## 10. Restreindre l'écoute d'Immich
@@ -280,8 +264,6 @@ Docker publie ses ports en contournant UFW. Pour limiter l'accès, on modifie le
       - '192.168.1.122:2283:2283'   # IP de la VM sur le réseau local
       - '10.8.0.1:2283:2283'        # IP du tunnel WireGuard
 ```
-
-![Ports modifiés dans le fichier Compose](docs/images/10-compose-ports.png)
 
 Docker doit démarrer **après** WireGuard, pour trouver l'adresse `10.8.0.1` :
 
@@ -303,8 +285,6 @@ sudo ss -tlnp | grep 2283
 
 On doit voir deux écoutes (`192.168.1.122:2283` et `10.8.0.1:2283`), et aucune sur `0.0.0.0`.
 
-![Ports d'écoute vérifiés](docs/images/11-ss-ports-2283.png)
-
 ## 11. Pare-feu et fail2ban
 
 ### UFW
@@ -320,8 +300,6 @@ sudo ufw allow 51820/udp
 sudo ufw enable
 sudo ufw status verbose
 ```
-
-![Règles UFW](docs/images/12-ufw-status.png)
 
 > Garder une session SSH ouverte pendant l'activation, et tester une seconde connexion avant de la fermer.
 
@@ -346,8 +324,6 @@ sudo systemctl restart fail2ban
 sudo fail2ban-client status sshd
 ```
 
-![fail2ban actif](docs/images/13-fail2ban-status.png)
-
 ## 12. Redirection de port sur la box
 
 Une seule règle sur la box :
@@ -359,7 +335,7 @@ Une seule règle sur la box :
 | Équipement | la VM (IP réservée) |
 | Port interne | **51820** |
 
-![Règle de redirection de la box](docs/images/14-box-redirection-udp.png)
+![Règle de redirection de la box](14-box-redirection-udp.png)
 
 Penser à :
 - réserver l'IP de la VM (DHCP statique) ;
@@ -380,13 +356,7 @@ Penser à :
 5. Activer la sauvegarde automatique et choisir les albums.
 6. Dans Android, désactiver l'optimisation de la batterie pour WireGuard et Immich, et activer le VPN permanent pour WireGuard.
 
-![Tunnel WireGuard actif sur le téléphone](docs/images/15-telephone-wireguard.png)
-
-![Application Immich connectée](docs/images/16-telephone-immich.png)
-
 Vérification côté serveur : `sudo wg show` doit afficher un `latest handshake` récent.
-
-![Handshake WireGuard](docs/images/17-wg-handshake.png)
 
 ## 14. Sauvegardes
 
@@ -407,64 +377,19 @@ sudo systemctl daemon-reload
 
 ### Script de sauvegarde
 
-`/usr/local/bin/immich-backup.sh` :
-
-```bash
-#!/bin/bash
-set -euo pipefail
-
-DEST=/mnt/backup/immich
-DATE=$(date +%F)
-APP=/home/tech22/immich-app   # adapter au nom d'utilisateur
-
-if ! mountpoint -q /mnt/backup; then
-  echo "$(date) : /mnt/backup n'est pas monté, sauvegarde annulée" >&2
-  exit 1
-fi
-
-mkdir -p "$DEST/db" "$DEST/library" "$DEST/config" "$DEST/deleted"
-
-# 1. Base de données
-docker exec -t immich_postgres pg_dumpall --clean --if-exists --username=postgres | gzip > "$DEST/db/immich-db-$DATE.sql.gz"
-
-# 2. Photos (les fichiers supprimés sont gardés 30 jours)
-rsync -a --delete --backup --backup-dir="$DEST/deleted/$DATE" /srv/immich/library/ "$DEST/library/"
-
-# 3. Configuration
-cp "$APP/docker-compose.yml" "$APP/.env" "$DEST/config/"
-
-# 4. Nettoyage
-find "$DEST/db" -name 'immich-db-*.sql.gz' -mtime +14 -delete
-find "$DEST/deleted" -mindepth 1 -maxdepth 1 -mtime +30 -exec rm -rf {} +
-
-echo "$(date) : sauvegarde terminée"
-```
+`/usr/local/bin/immich-backup.sh` (fichier fourni dans `scripts/immich-backup.sh`).
 
 ### Script de lancement manuel
 
-`/usr/local/bin/immich-backup-manuel.sh` : monte le disque, sauvegarde, puis démonte proprement.
+`/usr/local/bin/immich-backup-manuel.sh` (fichier fourni dans `scripts/immich-backup-manuel.sh`) : monte le disque, sauvegarde, puis démonte proprement.
 
 ```bash
-#!/bin/bash
-set -euo pipefail
-
-if ! mountpoint -q /mnt/backup; then
-  mount /mnt/backup || { echo "Disque introuvable : le connecter à la VM (VMware : VM > Removable Devices)." >&2; exit 1; }
-fi
-
-/usr/local/bin/immich-backup.sh
-
-sync
-umount /mnt/backup
-echo "Sauvegarde terminée. Tu peux déconnecter le disque."
-```
-
-```bash
+sudo cp scripts/immich-backup*.sh /usr/local/bin/
 sudo chmod +x /usr/local/bin/immich-backup.sh /usr/local/bin/immich-backup-manuel.sh
 sudo /usr/local/bin/immich-backup-manuel.sh
 ```
 
-![Exécution du script de sauvegarde](docs/images/18-sauvegarde-script.png)
+Adapter la variable `APP` du script au nom d'utilisateur réel.
 
 ### Contrôler la sauvegarde
 
@@ -507,7 +432,7 @@ Mises à jour du système, une fois par mois : `sudo apt update && sudo apt upgr
 | `fail2ban` ne démarre pas (« Have not found any log file ») | Pas de `/var/log/auth.log` sous Debian 12 | `backend = systemd` dans `jail.local` |
 | La redirection de la box ne fonctionne pas | Port interne laissé à 80 | Mettre le port interne à **51820** |
 | Le disque de données était trop petit | Disque virtuel créé à 50 Go | Agrandir dans VMware (Expand) avant de le formater |
-| Mot de passe en clair visible dans une capture | Clés affichées avec `cat` | Régénérer les clés, et masquer les clés dans les captures |
+| Clés privées visibles dans une capture d'écran | Clés affichées avec `cat` | Régénérer les clés, et masquer les clés dans les captures |
 
 ## 17. Bonnes pratiques de sécurité
 
@@ -520,30 +445,9 @@ Mises à jour du système, une fois par mois : `sudo apt update && sudo apt upgr
 - Garder le système, Docker et Immich à jour.
 - Envisager l'authentification SSH par clé, et la désactivation du mot de passe.
 
-## 18. Liste des captures d'écran
+## 18. Captures d'écran
 
-Les images vont dans `docs/images/`, avec ces noms. Deux captures sont déjà fournies (statut « Fournie »), les autres sont à ajouter. **Avant de publier, masquer** les clés, les adresses MAC, l'IP publique et le nom de domaine.
-
-| Fichier | Contenu attendu | Statut |
-|---|---|---|
-| `01-vmware-parametres-vm.png` | Paramètres matériels de la VM dans VMware | À ajouter |
-| `02-debian-partitionnement.png` | Écran de partitionnement de l'installateur Debian | À ajouter |
-| `03-debian-selection-logiciels.png` | Sélection des logiciels (serveur SSH, utilitaires) | À ajouter |
-| `04-lsblk-deux-disques.png` | Sortie de `lsblk` avec les deux disques | À ajouter |
-| `05-df-srv-immich.png` | Sortie de `df -h /srv/immich` | À ajouter |
-| `06-docker-hello-world.png` | `hello-world` et `docker compose version` | À ajouter |
-| `07-docker-compose-ps.png` | `docker compose ps` avec les conteneurs en `healthy` | À ajouter |
-| `08-immich-interface.png` | Interface web d'Immich dans le navigateur | Fournie |
-| `09-wg-show.png` | `sudo wg show` (clés masquées) | À ajouter |
-| `10-compose-ports.png` | Lignes `ports:` modifiées dans `docker-compose.yml` | À ajouter |
-| `11-ss-ports-2283.png` | `ss -tlnp \| grep 2283` | À ajouter |
-| `12-ufw-status.png` | `sudo ufw status verbose` | À ajouter |
-| `13-fail2ban-status.png` | `sudo fail2ban-client status sshd` | À ajouter |
-| `14-box-redirection-udp.png` | Règle de redirection UDP 51820 de la box | Fournie |
-| `15-telephone-wireguard.png` | Tunnel WireGuard actif sur le téléphone | À ajouter |
-| `16-telephone-immich.png` | Application Immich connectée au serveur | À ajouter |
-| `17-wg-handshake.png` | `sudo wg show` avec un `latest handshake` récent | À ajouter |
-| `18-sauvegarde-script.png` | Exécution du script de sauvegarde | À ajouter |
+Deux captures sont publiées à la racine du dépôt : l'interface d'Immich (section 8) et la règle de redirection de la box (section 12). **Avant d'en ajouter d'autres, masquer** les clés, les adresses MAC, l'IP publique et le nom de domaine.
 
 ## Licence et crédits
 
