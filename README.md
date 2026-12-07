@@ -437,7 +437,7 @@ Mises à jour du système, une fois par mois : `sudo apt update && sudo apt upgr
 ## 17. Bonnes pratiques de sécurité
 
 - **Ne jamais publier** de clés WireGuard (`*.key`), de fichiers `.env`, de mots de passe, ni de QR codes. Cette documentation utilise des valeurs d'exemple.
-- Seul le port **UDP 51820** est ouvert sur la box. Ne pas ouvrir 2283 ni SSH.
+- Un seul port **UDP 51820 par défaut** est ouvert. Ne pas ouvrir 2283 ni SSH.
 - SSH n'est accessible que depuis le réseau local.
 - Immich n'écoute que sur l'IP locale et sur l'IP du tunnel.
 - Mot de passe fort sur le compte Immich, et sur la base de données.
